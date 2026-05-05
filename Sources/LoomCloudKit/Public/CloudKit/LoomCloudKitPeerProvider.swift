@@ -95,10 +95,7 @@ public final class LoomCloudKitPeerProvider {
             return
         }
 
-        let query = CKQuery(
-            recordType: cloudKitManager.configuration.peerRecordType,
-            predicate: NSPredicate(value: true)
-        )
+        let query = makeOwnPeersQuery()
 
         do {
             let peers = try await fetchOwnPeers(query: query)
@@ -172,6 +169,17 @@ public final class LoomCloudKitPeerProvider {
         return results.compactMap { _, result in
             try? result.get().recordID
         }
+    }
+
+    private func makeOwnPeersQuery() -> CKQuery {
+        CKQuery(
+            recordType: cloudKitManager.configuration.peerRecordType,
+            predicate: NSPredicate(
+                format: "%K != %@",
+                LoomCloudKitPeerInfo.RecordKey.deviceID.rawValue,
+                ""
+            )
+        )
     }
 
     private func fetchOwnPeers(query: CKQuery) async throws -> [LoomCloudKitPeerInfo] {
